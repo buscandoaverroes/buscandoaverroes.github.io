@@ -42,7 +42,7 @@ Schema is defined in [`src/content/config.ts`](../src/content/config.ts):
 npm run dev
 ```
 
-Visit `http://localhost:4321` — non-draft essays appear under "Essays & Reflections" on the homepage, newest first, and each links to its own page at `/essays/<filename>`.
+Visit `http://localhost:4321`: non-draft essays appear under "Field notes" on the homepage, newest first, and each links to its own page at `/essays/<filename>`.
 
 ## 3. Publish
 
