@@ -6,16 +6,19 @@
   },
   "hero": {
     "name": "Tom Mosher",
-    "subtitle": "Software Engineer, Researcher, Educator, Non-profit Leader",
-    "backgroundImage": {
+    "location": "Tokyo, Japan",
+    "headline": "I build small devices that sense the world, and try to power them with the energy around them.",
+    "summary": "Firmware, backend, and AI engineer. Previously a research data scientist and an educator in Japan, Spain, and the US.",
+    "photo": {
       "enabled": true,
-      "src": "/images/sakura3.webp",
-      "opacity": 0.15,
-      "position": "center"
-    },
-    "showCTA": false,
-    "ctaText": "Learn more about my work",
-    "ctaLink": "#about"
+      "src": "/images/sakura2.jpeg",
+      "alt": "Cherry blossoms in bloom",
+      "label": "Prunus sp. (sakura)",
+      "details": [
+        "Japan",
+        "Photographed by me, some recent spring"
+      ]
+    }
   },
   "features": {
     "essays": true,
@@ -24,9 +27,14 @@
     "links": true
   },
   "theme": {
-    "colorScheme": "blue"
+    "colorScheme": "garden"
   },
   "colorSchemes": {
+    "garden": {
+      "timeline-work": "#6f8f5c",
+      "timeline-education": "#a67c58",
+      "timeline-teaching": "#b0832a"
+    },
     "blue": {
       "timeline-work": "#a6cee3",
       "timeline-education": "#1f78b4",
@@ -45,10 +53,10 @@
   },
   "workHistory": [
     {
-      "role": "R&D Engineer",
+      "role": "Senior R&D Engineer",
       "organization": "IoT Company",
       "location": "Tokyo, Japan",
-      "description": "I get to push the limits of embedded systems by exploring new transport protocols, testing energy optimization techniques, and building on-board sensor fusion AI models.",
+      "description": "I get to push the limits of embedded systems by exploring new transport protocols, testing energy optimization techniques, and building new kinds of on-board AI systems.",
       "current": true,
       "category": "work"
     },
@@ -70,7 +78,7 @@
       "role": "Research Data Scientist",
       "organization": "Large International Organization",
       "location": "Washington, DC",
-      "description": "Under incredible tutelage of both Economists and Engineers I contributed to large, global studies on the questions of governance and education.",
+      "description": "Under incredible tutelage of both Economists and Engineers I contributed to large, global research studies on the questions of governance and education.",
       "category": "work"
     },
     {
@@ -103,12 +111,28 @@
     }
   ],
   "about": {
-    "enablePhotoAccents": true,
-    "photoSrc": "/images/sakura1.jpeg",
+    "intro": "Most of my days are spent close to the hardware: radio protocols, power budgets, and getting small devices to run on harvested and renewable energy. Before engineering I researched global development questions, and I taught in rural Japan and Spain. That mix of people, places, and systems still shapes how I build.",
+    "enablePhotoAccents": false,
+    "photoSrc": "/images/sakura2.jpeg",
     "photoAlt": "Cherry blossoms in bloom",
-    "humanLanguages": ["English", "Japanese", "Spanish", "Italian"],
-    "programmingLanguages": ["Go", "Rust", "Python", "R"],
-    "interests": ["Basketball", "running", "non-fiction"],
+    "humanLanguages": [
+      "English",
+      "Japanese",
+      "Spanish",
+      "Italian"
+    ],
+    "programmingLanguages": [
+      "C",
+      "Go",
+      "Rust",
+      "Python",
+      "R"
+    ],
+    "interests": [
+      "Basketball",
+      "running",
+      "non-fiction"
+    ],
     "currentInterests": [
       {
         "name": "Zenoh",
@@ -124,6 +148,23 @@
         "name": "Zed",
         "url": "https://github.com/zed-industries/zed",
         "description": "and, more broadly, learning how to build Rust native apps"
+      }
+    ],
+    "sideProjects": [
+      {
+        "name": "eki-bin",
+        "url": "https://github.com/buscandoaverroes/eki-bin",
+        "description": "An entirely offline clock, disguised in a bottle, that tells you when to leave for your train"
+      },
+      {
+        "name": "Public transit",
+        "url": "https://github.com/buscandoaverroes/bikeshare",
+        "description": "analysing how cities move, mostly with open data"
+      },
+      {
+        "name": "Cycling",
+        "url": "",
+        "description": "supporting safer, better streets for people on bikes"
       }
     ],
     "favoriteLibraries": [

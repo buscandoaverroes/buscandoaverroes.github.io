@@ -1,5 +1,6 @@
 ---
 import Layout from './Layout.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title: string;
@@ -20,7 +21,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
   <article class="essay">
     <div class="container">
       <header class="essay-header">
-        <a href="/#essays" class="back-link">← Back to Essays</a>
+        <a href="/#essays" class="back-link">← Field notes</a>
         <h1 class="essay-title">{title}</h1>
         {description && <p class="essay-description">{description}</p>}
         <time datetime={date.toISOString()} class="essay-date">{formattedDate}</time>
@@ -31,15 +32,20 @@ const formattedDate = date.toLocaleDateString('en-US', {
       </div>
 
       <footer class="essay-footer">
-        <a href="/#essays" class="back-link">← Back to Essays</a>
+        <a href="/#essays" class="back-link">← Field notes</a>
       </footer>
     </div>
   </article>
+  <Footer />
 </Layout>
 
 <style>
   .essay {
-    padding: var(--space-3xl) 0;
+    padding: var(--space-xl) 0 var(--space-3xl);
+  }
+
+  .essay .container {
+    max-width: calc(var(--measure) + 2 * var(--space-md));
   }
 
   .essay-header {
@@ -52,6 +58,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
     display: inline-block;
     margin-bottom: var(--space-lg);
     color: var(--color-text-muted);
+    font-family: var(--font-mono);
     font-size: var(--font-size-sm);
     text-decoration: none;
   }
@@ -67,7 +74,8 @@ const formattedDate = date.toLocaleDateString('en-US', {
   }
 
   .essay-description {
-    font-size: var(--font-size-lg);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
     color: var(--color-text-muted);
     margin-bottom: var(--space-md);
     line-height: var(--line-height-base);
@@ -75,12 +83,14 @@ const formattedDate = date.toLocaleDateString('en-US', {
 
   .essay-date {
     display: block;
+    font-family: var(--font-mono);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .essay-content {
-    line-height: var(--line-height-base);
+    font-size: 1.0625rem;
+    line-height: 1.75;
   }
 
   /* Markdown content styling */
@@ -115,7 +125,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
     padding: 0.2em 0.4em;
     border-radius: 3px;
     font-size: 0.9em;
-    font-family: 'Monaco', 'Courier New', monospace;
+    font-family: var(--font-mono);
   }
 
   .essay-content :global(pre) {
@@ -158,9 +168,4 @@ const formattedDate = date.toLocaleDateString('en-US', {
     border-top: 1px solid var(--color-border);
   }
 
-  @media (min-width: 768px) {
-    .essay {
-      padding: var(--space-3xl) 0 var(--space-2xl);
-    }
-  }
 </style>

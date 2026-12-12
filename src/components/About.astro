@@ -2,59 +2,68 @@
 import settings from '../../settings.json';
 
 const { about } = settings;
+const sideProjects = about.sideProjects ?? [];
 ---
 
 <section class="about section" id="about">
-  <div class="container">
-    <div class="about-header">
+  <div class="container section-grid">
+    <header class="section-header">
+      <span class="label">02</span>
       <h2>About</h2>
       {about.enablePhotoAccents && (
         <img src={about.photoSrc} alt={about.photoAlt} width="80" height="80" class="about-image" />
       )}
-    </div>
+    </header>
 
-    <div class="about-grid">
-      <div class="about-section">
-        <h3>Languages</h3>
-        <div class="language-categories">
-          <div class="language-category">
-            <strong>Human:</strong>
-            <span>{about.humanLanguages.join(", ")}</span>
-          </div>
-          <div class="language-category">
-            <strong>Computer:</strong>
-            <span>{about.programmingLanguages.join(", ")}</span>
-          </div>
+    <div class="section-body">
+      {about.intro && <p class="about-intro">{about.intro}</p>}
+
+      <dl class="field-labels">
+        <div class="field">
+          <dt class="label">Languages, human</dt>
+          <dd>{about.humanLanguages.join(", ")}</dd>
         </div>
-      </div>
+        <div class="field">
+          <dt class="label">Languages, computer</dt>
+          <dd>{about.programmingLanguages.join(", ")}</dd>
+        </div>
+        <div class="field">
+          <dt class="label">Outside of work</dt>
+          <dd>{about.interests.join(", ")}</dd>
+        </div>
+      </dl>
 
-      <div class="about-section">
-        <h3>Interests Outside of Work</h3>
-        <p>{about.interests.join(", ")}</p>
-      </div>
+      {sideProjects.length > 0 && (
+        <div class="about-group">
+          <h3 class="label">On the side</h3>
+          <ul class="leaf-list">
+            {sideProjects.map((item) => (
+              <li>
+                {item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}</a> : <strong>{item.name}</strong>}: {item.description}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
-      <div class="about-section">
-        <h3>Recently I'm Really Into</h3>
-        <ul class="interests-list">
-          {about.currentInterests.map(interest => (
+      <div class="about-group">
+        <h3 class="label">Recently I'm really into</h3>
+        <ul class="leaf-list">
+          {about.currentInterests.map((interest) => (
             <li>
-              <a href={interest.url} target="_blank" rel="noopener noreferrer">
-                {interest.name}
-              </a>, {interest.description}
+              <a href={interest.url} target="_blank" rel="noopener noreferrer">{interest.name}</a>, {interest.description}
             </li>
           ))}
         </ul>
       </div>
 
-      <div class="about-section">
-        <h3>Some of My Favorite Libraries</h3>
-        <ul class="libraries-list">
-          {about.favoriteLibraries.map(lib => (
+      <div class="about-group">
+        <h3 class="label">Some favourite libraries</h3>
+        <ul class="leaf-list">
+          {about.favoriteLibraries.map((lib) => (
             <li>
-              <a href={lib.url} target="_blank" rel="noopener noreferrer">
-                {lib.name}
-              </a>
-              {lib.language && ` - ${lib.language}`}
+              <a href={lib.url} target="_blank" rel="noopener noreferrer">{lib.name}</a>
+              {lib.language && <span class="lib-lang"> · {lib.language}</span>}
             </li>
           ))}
         </ul>
@@ -64,82 +73,87 @@ const { about } = settings;
 </section>
 
 <style>
-  /* Photo accent header (only visible when enabled) */
-  .about-header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-lg);
-    margin-bottom: var(--space-md);
-  }
-
-  .about-header h2 {
-    margin-bottom: 0;
-  }
-
   .about-image {
     width: 80px;
     height: 80px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid var(--color-border);
+    border: 1px solid var(--color-border);
+    margin-top: var(--space-md);
   }
 
-  .about-grid {
+  .about-intro {
+    font-family: var(--font-serif);
+    font-variation-settings: "SOFT" 100;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    margin-bottom: var(--space-xl);
+  }
+
+  /* Typed field labels, like the label block on a herbarium sheet */
+  .field-labels {
+    border-top: 1px solid var(--color-border);
+    margin-bottom: var(--space-xl);
+  }
+
+  .field {
     display: grid;
-    gap: var(--space-xl);
+    gap: 0.15rem;
+    padding: var(--space-xs) 0;
+    border-bottom: 1px solid var(--color-border);
   }
 
-  .about-section h3 {
-    font-size: var(--font-size-lg);
-    margin-bottom: var(--space-md);
-    color: var(--color-text);
+  .field dd {
+    margin: 0;
   }
 
-  .language-categories {
+  .about-group {
+    margin-bottom: var(--space-lg);
+  }
+
+  .about-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .about-group h3 {
+    margin-bottom: var(--space-xs);
+  }
+
+  .leaf-list {
+    list-style: none;
     display: grid;
-    gap: var(--space-sm);
-  }
-
-  .language-category {
-    display: flex;
-    flex-direction: column;
     gap: var(--space-xs);
   }
 
-  .language-category strong {
-    color: var(--color-text);
+  .leaf-list li {
+    position: relative;
+    padding-left: 1.5rem;
   }
 
-  .language-category span {
+  /* Small leaf marker */
+  .leaf-list li::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+    top: 0.55em;
+    width: 0.55rem;
+    height: 0.55rem;
+    background-color: var(--color-accent);
+    border-radius: 0 100% 0 100%;
+    opacity: 0.8;
+  }
+
+  .lib-lang {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
-  .interests-list,
-  .libraries-list {
-    list-style: none;
-    display: grid;
-    gap: var(--space-sm);
-  }
-
-  .interests-list li,
-  .libraries-list li {
-    padding-left: var(--space-md);
-    position: relative;
-    line-height: var(--line-height-base);
-  }
-
-  .interests-list li::before,
-  .libraries-list li::before {
-    content: '→';
-    position: absolute;
-    left: 0;
-    color: var(--color-accent);
-  }
-
-  @media (min-width: 768px) {
-    .language-category {
-      flex-direction: row;
+  @media (min-width: 600px) {
+    .field {
+      grid-template-columns: 12rem minmax(0, 1fr);
       gap: var(--space-sm);
+      align-items: baseline;
     }
   }
 </style>

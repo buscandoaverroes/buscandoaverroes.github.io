@@ -14,7 +14,9 @@ A clean, minimal personal landing page built with Astro. Features dark/light mod
 ```
 /
 ├── public/
-│   └── favicon.svg          # Site favicon (can be replaced)
+│   ├── favicon.svg          # Site favicon (blossom)
+│   ├── fonts/               # Self-hosted web fonts + licences
+│   └── images/              # Photos referenced from settings.json
 ├── src/
 │   ├── components/          # Reusable Astro components
 │   │   ├── Hero.astro
@@ -29,6 +31,9 @@ A clean, minimal personal landing page built with Astro. Features dark/light mod
 │   │   └── index.astro      # Homepage (assembles all components)
 │   └── styles/
 │       └── global.css       # Design tokens & global styles
+├── scripts/
+│   └── check-settings.mjs   # Used by `npm run check`
+├── settings.json            # All site content
 ├── .github/
 │   └── workflows/
 │       ├── deploy.yml       # GitHub Actions deployment
@@ -50,234 +55,42 @@ All commands are run from the root of the project:
 | `npm run dev`     | Start dev server at `localhost:4321`        |
 | `npm run build`   | Build production site to `./dist/`          |
 | `npm run preview` | Preview production build locally            |
+| `npm run check`   | Validate `settings.json`, then build        |
 
-## Settings Configuration
+## Updating Content
 
-**All site content and visual settings are centralized in `settings.json`** at the project root. This makes updating your site simple - edit one file instead of hunting through multiple components.
+All site content lives in **`settings.json`** (repo root). Blog posts live in `src/content/essays/` (see [`docs/BLOG.md`](docs/BLOG.md)). You shouldn't need to touch component code to update content.
 
-### Configuration File: `settings.json`
+| Field | What it controls |
+| --- | --- |
+| `site` | Name (header and footer), browser tab title, page language |
+| `hero.name`, `hero.location` | Big name and the small label above it |
+| `hero.headline` | The one-sentence serif line under your name |
+| `hero.summary` | The short muted paragraph under the headline |
+| `hero.photo` | The specimen card: `src` (file in `public/images/`), `alt` text, `label` (italic name), `details` (lines under it) |
+| `features` | Show or hide sections (`workHistory`, `about`, `essays`, `links`) |
+| `theme.colorScheme` / `colorSchemes` | Timeline bud colours per category (`garden` is the default) |
+| `workHistory[]` | `role`, `organization`, `location`, `description`, `category` (`work`, `education`, or `teaching`), `current: true` for the blossom |
+| `about.intro` | The serif paragraph at the top of About |
+| `about.humanLanguages`, `programmingLanguages`, `interests` | The label table |
+| `about.sideProjects[]`, `currentInterests[]`, `favoriteLibraries[]` | The lists (`url` is optional for side projects) |
+| `links[]` | `name`, `url`, `description` |
 
-The settings file controls:
-- **Site metadata** (name, title, language)
-- **Hero section** (name, subtitle, background image, CTA button)
-- **Feature toggles** (enable/disable sections like Essays, Work History, etc.)
-- **Color schemes** (timeline colors)
-- **Content** (work history, about section, links)
+### Editing workflow
 
-**Example structure:**
-```json
-{
-  "site": { "name": "Tom Mosher", "title": "Tom Mosher", "language": "en" },
-  "hero": {
-    "name": "[Your Name]",
-    "subtitle": "Your tagline here",
-    "backgroundImage": {
-      "enabled": true,
-      "src": "/images/sakura3.jpg",
-      "opacity": 0.15,
-      "position": "center"
-    },
-    "showCTA": false
-  },
-  "theme": { "colorScheme": "blue" },
-  "features": { "essays": false, "workHistory": true }
-}
-```
+1. Run `npm run dev` and open `http://localhost:4321`. The page reloads on every save.
+2. Edit `settings.json`.
+3. Before committing, run `npm run check`. It validates `settings.json` (reports the line of a JSON syntax error, missing fields, unknown categories, missing image files) and then runs a full build.
 
-### Quick Updates
-
-**Change your name/subtitle:**
-```json
-"hero": {
-  "name": "Jane Doe",
-  "subtitle": "Engineer, Writer, Explorer"
-}
-```
-
-**Toggle the hero background image:**
-```json
-"hero": {
-  "backgroundImage": {
-    "enabled": false  // Set to false to hide background
-  }
-}
-```
-
-**Switch color schemes:**
-```json
-"theme": { "colorScheme": "purple" }  // Options: blue, purple, green
-```
-
-**Add/edit work history:**
-```json
-"workHistory": [
-  {
-    "role": "Software Engineer",
-    "organization": "Tech Company",
-    "location": "San Francisco, CA",
-    "description": "Built amazing things...",
-    "current": true,
-    "category": "work"  // Options: work, education, teaching
-  }
-]
-```
-
-**Add new links:**
-```json
-"links": [
-  { "name": "GitHub", "url": "https://github.com/username", "description": "Code" },
-  { "name": "LinkedIn", "url": "https://linkedin.com/in/username", "description": "Professional" }
-]
-```
-
-### Color Schemes
-
-Three pre-defined color schemes control the timeline marker colors:
-
-- **blue** (default): Blue for work, green for education, orange for teaching
-- **purple**: Purple for work, teal for education, orange for teaching
-- **green**: Green for work, cyan for education, yellow for teaching
-
-To switch schemes, edit `settings.json`:
-```json
-"theme": { "colorScheme": "purple" }
-```
-
-**Adding custom color schemes:**
-1. Add a new scheme to the `colorSchemes` object in `settings.json`:
-```json
-"colorSchemes": {
-  "blue": { ... },
-  "custom": {
-    "timeline-work": "#FF5733",
-    "timeline-education": "#33FF57",
-    "timeline-teaching": "#3357FF"
-  }
-}
-```
-2. Set `theme.colorScheme` to `"custom"`
-3. Rebuild the site
-
-### Hero Background Image
-
-The hero section supports a background image with automatic overlay for text readability.
-
-**To change the background image:**
-1. Place your image in `public/images/` (e.g., `public/images/mountains.jpg`)
-2. Update `settings.json`:
-```json
-"hero": {
-  "backgroundImage": {
-    "enabled": true,
-    "src": "/images/mountains.jpg",
-    "opacity": 0.15,           // 0.0 (invisible) to 1.0 (fully visible)
-    "position": "center"        // CSS background-position value
-  }
-}
-```
-
-**Background image notes:**
-- Image is automatically cropped to fit (`background-size: cover`)
-- No distortion - aspect ratio is preserved
-- Overlay opacity can be adjusted (0.10-0.20 recommended for readability)
-- For large images (>1MB), consider optimizing with tools like [Squoosh](https://squoosh.app/)
-
-## Updating Content (Legacy)
-
-**Note:** With v0.1, most content is now in `settings.json`. The instructions below apply if you need to customize component logic.
-
-### Hero Section
-Edit `src/components/Hero.astro`:
-- `name`: Update placeholder "[Your Name]"
-- `subtitle`: Update tagline
-- `ctaText` / `ctaLink`: Update call-to-action
-
-**Adding a second button:**
-To add a second button/link below the hero (e.g., "Resume" or "Contact"), edit the frontmatter and template:
-
-```astro
----
-const name = "[Your Name]";
-const subtitle = "Software Engineer, Researcher, Educator, Non-profit Leader";
-const ctaText = "Learn more about my work";
-const ctaLink = "#about";
-
-// Add these lines for second button
-const ctaText2 = "View Resume";
-const ctaLink2 = "/resume.pdf";  // or external link: "https://..."
----
-
-<section class="hero">
-  <div class="container">
-    <h1 class="hero-title">{name}</h1>
-    <p class="hero-subtitle">{subtitle}</p>
-    <div class="hero-cta-group">
-      <a href={ctaLink} class="hero-cta">{ctaText}</a>
-      <a href={ctaLink2} class="hero-cta hero-cta-secondary">{ctaText2}</a>
-    </div>
-  </div>
-</section>
-```
-
-Then add this CSS to the `<style>` section:
-
-```css
-.hero-cta-group {
-  display: flex;
-  gap: var(--space-md);
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.hero-cta-secondary {
-  background-color: transparent;
-  color: var(--color-accent);
-  border: 2px solid var(--color-accent);
-}
-
-.hero-cta-secondary:hover {
-  background-color: var(--color-accent);
-  color: white;
-}
-```
-
-### Work History
-Edit `src/components/WorkHistory.astro`:
-- Add/remove/edit items in the `workHistory` array
-- Set `current: true` for your current role
-
-### About Section
-Edit `src/components/About.astro`:
-- `humanLanguages`: Add/remove languages
-- `programmingLanguages`: Add/remove languages
-- `interests`: Update hobbies
-- `currentInterests`: Add/remove/edit current interests
-- `favoriteLibraries`: Add/remove/edit favorite tools
-
-### Essays (Markdown System)
-
-The site includes a full markdown-based essay publishing system, enabled via `settings.json` → `features.essays`.
-
-**To publish a post:**
-1. Create a `.md` file in `src/content/essays/` with `title`, `date`, and `draft: false` in the frontmatter
-2. Rebuild the site (`npm run build`)
-
-**Demo essay included:** `src/content/essays/demo-hello-world.md` (currently a draft, so hidden)
-
-**Full documentation:** See [`docs/BLOG.md`](docs/BLOG.md) for the frontmatter schema, draft workflow, and where to customize layout/sort order.
-
-### Links
-Edit `src/components/Links.astro`:
-- Add new links to the `links` array
-- Structure: `{ name, url, description }`
 
 ## Styling
 
-Customize design tokens in `src/styles/global.css`:
-- **Colors**: Update CSS custom properties in `:root`
-- **Dark mode**: Edit `@media (prefers-color-scheme: dark)` section
-- **Typography**: Adjust font sizes, families, and line heights
-- **Spacing**: Modify spacing scale (8px base unit)
+The look is a "field guide": paper and ink colours, a Fraunces serif for headings, IBM Plex Mono for small labels, and the work history drawn as a branch. Design tokens live in `src/styles/global.css`:
+- **Colours**: CSS custom properties in `:root` (day), plus two matching night-garden blocks (OS preference and the manual toggle). Keep those two in sync.
+- **Fonts**: self-hosted in `public/fonts/` (SIL Open Font License, licences included). If they fail to load, the system serif, mono, and sans fonts are used.
+- **Spacing and widths**: `--space-*`, `--max-width`, `--measure`
+
+See [`docs/VISUAL_CUSTOMIZATION.md`](docs/VISUAL_CUSTOMIZATION.md) for more.
 
 ## Deployment
 
@@ -334,7 +147,7 @@ After initial setup, updates are automatic:
 **Build fails:**
 - Check the Actions tab for error messages
 - Common issues:
-  - Syntax error in `settings.json` (validate JSON at [jsonlint.com](https://jsonlint.com))
+  - Syntax error in `settings.json` (run `npm run check` locally to find the line)
   - Missing image files referenced in settings
   - Typo in color scheme name
 
@@ -390,7 +203,13 @@ If a secret is ever committed, rotating the credential is the fix — removing i
 - Enabled the Essays (blog) system
 - Minor accessibility/performance fixes (image alt text, compressed hero image, explicit image dimensions)
 
-### Version 0.2 (Future)
+### Version 0.2 ✅ (Completed)
+- Redesign: "field guide" look with serif/mono type, paper and night-garden palettes, specimen-card hero, branch timeline
+- Site header with section nav; theme toggle uses SVG icons
+- New content fields: `hero.headline`, `hero.summary`, `hero.photo`, `about.intro`, `about.sideProjects`
+- `npm run check` for validating `settings.json` locally
+
+### Version 0.3 (Future)
 - Internationalization (language switcher)
 
 

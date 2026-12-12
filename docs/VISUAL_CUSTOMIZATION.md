@@ -1,48 +1,47 @@
 # Visual Customization
 
-Three visual features are built into the site. All are controlled through `settings.json` and/or `src/styles/global.css` — no component code changes needed for normal use.
+The site uses a "field guide" look: paper and ink colours by day, a "night garden" in dark mode, a serif for headings, small monospace labels, a specimen card in the hero, and the work history drawn as a branch. Normal changes need `settings.json` and/or `src/styles/global.css` only.
 
-## Background zones
+## Colours
 
-Alternating sections (Work History, Essays) get a subtle alternate background for visual rhythm; Hero, About, and Links use the default background.
+All colours are CSS custom properties in `src/styles/global.css`:
 
-To change the alternate color, edit `--color-bg-alt` in `src/styles/global.css` — it's set once for light mode (`:root`) and once for dark mode (inside the `@media (prefers-color-scheme: dark)` block).
+| Token | Role |
+| --- | --- |
+| `--color-bg`, `--color-surface` | Page paper, and raised cards (specimen, link cards) |
+| `--color-text`, `--color-text-muted` | Ink, and secondary text/labels |
+| `--color-accent` | Links and focus rings (moss green) |
+| `--color-bloom`, `--color-bloom-ink` | Blossom pink: the current-role flower, "Now" tag, hero location label |
+| `--color-branch` | The work-history branch line |
+| `--color-grid` | The faint dot grid on the page background |
 
-## Timeline colors
+Dark mode values are defined **twice**: once for visitors whose OS is set to dark, and once for the manual toggle (`[data-theme="dark"]`). Change both together. Text colours were chosen to pass WCAG AA contrast (4.5:1) on both backgrounds; recheck if you change them.
 
-Work History entries show a colored marker based on their `category` field (`work`, `education`, or `teaching`), set per-entry in `settings.json` → `workHistory[]`.
+## Timeline buds
 
-The actual colors come from `settings.json` → `theme.colorScheme`, which selects a palette from `settings.json` → `colorSchemes`. Three palettes ship by default: `blue` (default), `purple`, `green`. Switch between them with:
+Each `workHistory` entry has a `category` (`work`, `education`, or `teaching`). Bud colours come from `settings.json` → `colorSchemes[theme.colorScheme]`. The default scheme is `garden`; `blue`, `purple`, and `green` are older alternatives. The entry with `"current": true` gets the blossom instead of a bud.
 
-```json
-"theme": { "colorScheme": "purple" }
-```
+To add a new category, add a `timeline-<category>` colour to the scheme, a matching `--timeline-<category>` line in `Layout.astro`, and a `.bud-<category>` rule in `src/components/WorkHistory.astro`.
 
-To add a custom palette, add a new entry to `colorSchemes` with `timeline-work`, `timeline-education`, and `timeline-teaching` hex values, then set `theme.colorScheme` to its key. `Layout.astro` injects these as CSS custom properties (`--timeline-work`, etc.) at build time — no component edits needed.
+## Hero photo
 
-To add a new category beyond the three built in, you'd also need to add a matching `.marker-<category>` rule in `src/components/WorkHistory.astro`'s `<style>` block.
+`settings.json` → `hero.photo`: `src` (file in `public/images/`), `alt` (always describe the photo), `label` (shown in italics, like a specimen name), and `details` (lines in the small label). Set `enabled: false` to drop the card and let the text span the full width.
 
-## Photo accents
+The card is shown about 270px wide on desktop. The photo itself is shown about 240px wide, so use one at least 480px wide (3:4 portrait works best) to stay sharp on high-density screens, compressed to roughly 100–250KB.
 
-A small circular photo can appear next to a section heading. Currently used on About (`settings.json` → `about.enablePhotoAccents`, `about.photoSrc`, `about.photoAlt`).
+## Fonts
 
-```json
-"about": {
-  "enablePhotoAccents": true,
-  "photoSrc": "/images/your-photo.jpg",
-  "photoAlt": "A short, real description of the photo"
-}
-```
+Self-hosted in `public/fonts/` and declared at the top of `global.css`:
 
-Place the image in `public/images/`; keep it optimized (roughly 100–300KB) since it's served as-is with no build-time image processing. Always fill in `photoAlt` with a real description — it's not decorative.
+- **Fraunces** (variable, with the "soft" axis): headings, hero headline, About intro
+- **IBM Plex Mono** 400/500: labels, nav, metadata
+- Body text uses the visitor's system sans-serif font
 
-The same pattern (photo next to a heading) could be added to other sections by following `About.astro`'s `about-header` / `about-image` structure.
+If a font file fails to load, the browser falls back to Georgia/system serif and system monospace, so the page still reads correctly.
 
 ## After any change
 
-Visual/settings changes require a rebuild to see in production:
-
 ```bash
-npm run build
+npm run check     # validates settings.json, then builds
 npm run preview
 ```

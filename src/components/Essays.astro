@@ -2,96 +2,84 @@
 import settings from '../../settings.json';
 import { getCollection } from 'astro:content';
 
-const enableMarkdownEssays = settings.features.essays;
-
 let essays = [];
 
-if (enableMarkdownEssays) {
-  // Load essays from markdown files in src/content/essays/
+if (settings.features.essays) {
+  // Load essays from src/content/essays/, skip drafts, newest first
   const allEssays = await getCollection('essays');
-
-  // Filter out drafts and sort by date (newest first)
   essays = allEssays
     .filter(essay => !essay.data.draft)
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
     .map(essay => ({
       title: essay.data.title,
-      date: essay.data.date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }),
+      description: essay.data.description,
+      isoDate: essay.data.date.toISOString().split('T')[0],
       url: `/essays/${essay.slug}`
     }));
 }
 ---
 
 <section class="essays section" id="essays">
-  <div class="container">
-    <h2>Essays & Reflections</h2>
-    {essays.length === 0 ? (
-      <p class="placeholder">Coming soon: essays and reflections...</p>
-    ) : (
-      <ul class="essays-list">
-        {essays.map(essay => (
-          <li class="essay-item">
-            <a href={essay.url}>
-              <span class="essay-title">{essay.title}</span>
-              <span class="essay-date">{essay.date}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    )}
+  <div class="container section-grid">
+    <header class="section-header">
+      <span class="label">03</span>
+      <h2>Field notes</h2>
+    </header>
+
+    <div class="section-body">
+      {essays.length === 0 ? (
+        <p class="placeholder">Essays and reflections. The first entries are on their way.</p>
+      ) : (
+        <ol class="notes-list">
+          {essays.map((essay) => (
+            <li>
+              <a href={essay.url} class="note">
+                <time datetime={essay.isoDate} class="label">{essay.isoDate}</time>
+                <span class="note-title">{essay.title}</span>
+                {essay.description && <span class="note-description">{essay.description}</span>}
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
   </div>
 </section>
 
 <style>
-  .essays {
-    background-color: var(--color-bg-alt);
-  }
-
   .placeholder {
-    color: var(--color-text-muted);
+    font-family: var(--font-serif);
     font-style: italic;
+    color: var(--color-text-muted);
   }
 
-  .essays-list {
+  .notes-list {
     list-style: none;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .note {
     display: grid;
-    gap: var(--space-md);
-  }
-
-  .essay-item {
+    gap: 0.2rem;
+    padding: var(--space-sm) 0;
     border-bottom: 1px solid var(--color-border);
-    padding-bottom: var(--space-md);
-  }
-
-  .essay-item:last-child {
-    border-bottom: none;
-  }
-
-  .essay-item a {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-md);
-    text-decoration: none;
     color: var(--color-text);
-    transition: color 0.2s ease;
+    text-decoration: none;
   }
 
-  .essay-item a:hover {
+  .note:hover .note-title {
     color: var(--color-accent);
   }
 
-  .essay-title {
-    font-weight: 500;
+  .note-title {
+    font-family: var(--font-serif);
+    font-variation-settings: "SOFT" 100;
+    font-size: 1.25rem;
+    transition: color 0.2s ease;
   }
 
-  .essay-date {
-    font-size: var(--font-size-sm);
+  .note-description {
     color: var(--color-text-muted);
-    flex-shrink: 0;
+    font-size: var(--font-size-sm);
   }
 </style>
